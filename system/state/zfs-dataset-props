@@ -1,0 +1,17 @@
+mountpoint=/
+canmount=noauto
+compression=lz4
+atime=off
+xattr=sa
+acltype=posix
+aclmode=discard
+aclinherit=restricted
+recordsize=128K
+logbias=latency
+primarycache=all
+secondarycache=all
+snapdir=hidden
+relatime=on
+dnodesize=auto
+special_small_blocks=0
+copies=1

@@ -1,0 +1,9 @@
+boot-tuning|/etc/dinit.d/boot-tuning|always
+boot-tuning-late|/etc/dinit.d/boot-tuning-late|always
+dhcpcd|/lib/dinit.d/dhcpcd|always
+elogind|/lib/dinit.d/elogind|always
+keyd|/lib/dinit.d/keyd|always
+legion-fan-curve|/etc/dinit.d/legion-fan-curve|legion
+nix-daemon|/etc/dinit.d/nix-daemon|nix
+seatd|/lib/dinit.d/seatd|always
+zfs-snapshotd|/etc/dinit.d/zfs-snapshotd|zfs

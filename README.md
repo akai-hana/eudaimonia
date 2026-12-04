@@ -19,8 +19,17 @@ To gain this back, I made this eudaimonia repo, which unifies all of the reposit
 In addition, I also provide some utilities to automate the configuration and syncing of all repositories inside, setting them as git modules. This way, these repositories are always automatically backed up, configured and up-to-date as my system's configuration changes through the time, with the help of a a simple cron job.
 
 # Installation
-```
-git clone https://github.com/akai-hana/eudaimonia
+
+On a new Chimera machine:
+
+```sh
+git clone --recurse-submodules git@github.com:akai-hana/eudaimonia.git
 cd eudaimonia
-./pull-submodules.sh # This will iterate and pull through all the repos contained as sub-modules within this repository 
+sudo ./bootstrap.sh apply        # packages, users, stow, services, ZFS, initramfs
+sudo ./bootstrap.sh apply --full # also build the kernel and set the boot cmdline
+./bootstrap.sh doctor            # compare the live system with the repo
 ```
+
+`bootstrap.sh export` captures the current machine back into the repo, and
+`bootstrap.sh doctor` reports drift. See [`system/README.md`](system/README.md)
+for what is and is not transferred.
