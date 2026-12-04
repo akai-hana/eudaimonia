@@ -1,18 +1,12 @@
 [submodule "dotfiles"]
 	path = dotfiles
 	url = git@github.com:akai-hana/dotfiles.git
-[submodule "suckless"]
-	path = suckless
-	url = git@github.com:akai-hana/suckless.git
 [submodule "scripts"]
 	path = scripts
 	url = git@github.com:akai-hana/scripts.git
 [submodule "lenovo-legion"]
 	path = lenovo-legion
 	url = git@github.com:akai-hana/lenovo-legion.git
-[submodule "shader-wallpaper"]
-	path = shader-wallpaper
-	url = git@github.com:akai-hana/shader-wallpaper.git
 [submodule "milk-cursor"]
 	path = milk-cursor
 	url = git@github.com:akai-hana/milk-chans-cursor.git
@@ -22,3 +16,6 @@
 [submodule "hana"]
 	path = hana
 	url = git@github.com:akai-hana/hana.git
+[submodule "chrysanth"]
+	path = chrysanth
+	url = git@github.com:akai-hana/Chrysanth.git
