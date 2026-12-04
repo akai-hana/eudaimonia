@@ -496,24 +496,53 @@ apply_users() {
 }
 
 backup_file() {
-    local f=$1 dest="$BACKUP_DIR$f"
+    local f=$1
+    local dest="$BACKUP_DIR$f"
+    if [ ! -e "$f" ] && [ ! -L "$f" ]; then
+        warn "backup target disappeared: $f"
+        return 1
+    fi
     log "backing up $f -> $dest"
     mkdir -p "$(dirname "$dest")"
     mv "$f" "$dest"
 }
 
+# xstow reports conflicts using the *source* path, e.g.
+#   xstow: file /repo/chimera/etc/foo already exist
+# when the real obstacle is /etc/foo. Translate it back to the target path
+# before touching anything, otherwise the backup would move repo files away.
+stow_conflict_target() {
+    local target=$1 pkg=$2 src=$3
+    local pkg_root="$DOTFILES_DIR/$pkg"
+    case "$src" in
+        "$pkg_root"/*) printf '%s/%s\n' "$target" "${src#"$pkg_root"/}" ;;
+        *) return 1 ;;
+    esac
+}
+
 stow_target() {
-    local target=$1 pkg=$2 out conflict
+    local target=$1 pkg=$2 out src dest
     if [ "$DRY_RUN" -eq 1 ]; then
         out=$(cd "$DOTFILES_DIR" && LC_ALL=C xstow -C -n -v 3 -t "$target" "$pkg" 2>&1 || true)
-        printf '%s\n' "$out" | grep 'already exist' || true
+        while IFS= read -r src; do
+            [ -n "$src" ] || continue
+            if dest=$(stow_conflict_target "$target" "$pkg" "$src"); then
+                printf '  conflict: %s\n' "$dest"
+            else
+                printf '  conflict (unmapped): %s\n' "$src"
+            fi
+        done < <(printf '%s\n' "$out" | sed -n 's/^xstow: file \(.*\) already exist$/\1/p')
         return 0
     fi
     while :; do
         out=$(cd "$DOTFILES_DIR" && LC_ALL=C xstow -C -n -v 3 -t "$target" "$pkg" 2>&1 || true)
-        conflict=$(printf '%s\n' "$out" | sed -n 's/^xstow: file \(.*\) already exist$/\1/p' | head -n1)
-        [ -n "$conflict" ] || break
-        backup_file "$conflict"
+        src=$(printf '%s\n' "$out" | sed -n 's/^xstow: file \(.*\) already exist$/\1/p' | head -n1)
+        [ -n "$src" ] || break
+        if ! dest=$(stow_conflict_target "$target" "$pkg" "$src"); then
+            warn "cannot map stow conflict to a target path: $src"
+            return 1
+        fi
+        backup_file "$dest"
     done
     ( cd "$DOTFILES_DIR" && LC_ALL=C xstow -C -t "$target" "$pkg" --verbose=3 )
 }
@@ -836,11 +865,18 @@ cmd_doctor() {
 
     section "stow links"
     local t links=0 broken=0
+    # Check representative files, not directories: on a machine where the
+    # target directory already existed, xstow links the files inside it
+    # instead of replacing the directory with a symlink.
     for t in "$TARGET_HOME/.bashrc" "$TARGET_HOME/.config/fish/config.fish" "$TARGET_HOME/.vimrc" \
-             /etc/doas.conf /etc/sysctl.d /etc/modprobe.d /etc/gamemode.ini \
+             /etc/doas.conf /etc/sysctl.d/99-scheduler.conf /etc/modprobe.d/zfs.conf \
+             /etc/gamemode.ini /etc/security/limits.d/99-nofile.conf \
+             /etc/udev/rules.d/99-uinput.rules /etc/dinit.d/zfs-snapshotd \
              /usr/lib/udev/rules.d/60-ioschedulers.rules /usr/local/libexec/boot-tuning; do
         links=$((links + 1))
-        if [ -L "$t" ] && [[ "$(readlink -f "$t")" == "$DOTFILES_TREE"* ]]; then
+        # A file inside a stowed directory is not itself a symlink; follow the
+        # path and require it to resolve into the repo tree.
+        if [[ "$(readlink -f "$t")" == "$DOTFILES_TREE"* ]]; then
             :
         else
             warn "not stowed from the repo: $t"; broken=$((broken + 1)); issues=$((issues + 1))
