@@ -19,6 +19,3 @@
 [submodule "chrysanth"]
 	path = chrysanth
 	url = git@github.com:akai-hana/Chrysanth.git
-[submodule "chimera-docker"]
-	path = chimera-docker
-	url = git@github.com:akai-hana/chimera-docker.git
