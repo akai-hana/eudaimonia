@@ -52,9 +52,10 @@ overwriting them silently, then stows the repo over the top.
 - **ZFS pool/dataset creation**: `apply` assumes a bootable Chimera install on
   an existing ZFS root. It does not partition, create pools, or install
   ZFSBootMenu.
-- **Custom binaries** built outside `apk`: `dwm`, `dmenu`, `slstatus`, `Xorg`,
-  `scrot`, `glslViewer`, `vim`, `ollama`, etc. Build them from their source
-  repos; only `monthly-maintenance` is shipped here.
+- **Custom binaries** built outside `apk`: `hana` and `chrysanth` (source
+  checked out as submodules and built in place), plus `Xorg`, `scrot`,
+  `glslViewer`, `vim`, `ollama`, etc. The built artifacts themselves are not
+  captured; rebuild them from source.
 - **The Nix store** and language toolchains (`~/.cargo`, `~/.bun`, `~/.pyenv`,
   `~/.zvm`). Reinstall those with their own tools.
 - **Machine-specific config**: `/etc/fstab` is preserved from the target;

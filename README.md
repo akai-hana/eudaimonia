@@ -18,6 +18,20 @@ To gain this back, I made this eudaimonia repo, which unifies all of the reposit
 
 In addition, I also provide some utilities to automate the configuration and syncing of all repositories inside, setting them as git modules. This way, these repositories are always automatically backed up, configured and up-to-date as my system's configuration changes through the time, with the help of a a simple cron job.
 
+Not everything can live in a dotfiles repo, though. Files can be stowed, but packages, services, users, ZFS properties and the boot command line cannot. So the system layer lives directly in this repository, next to the submodules it ties together.
+
+# Structure
+
+```text
+eudaimonia/
+├── bootstrap.sh   # export / apply / doctor / boot / kernel
+├── system/        # packages, services, users, ZFS, boot cmdline, identity
+├── dotfiles/      # file content, applied with xstow
+└── ...            # component submodules (hana, chrysanth, assets, ...)
+```
+
+The split is deliberate. `dotfiles/` owns file *content* and is applied with `xstow`; `system/` owns file-less *state* and is applied by `bootstrap.sh`. Neither duplicates the other, and `bootstrap.sh export` refreshes both from the running machine.
+
 # Installation
 
 On a new Chimera machine:
